@@ -226,3 +226,4 @@ See [the QA report](docs/qa_report.md) for results, scope and the recorded defec
 ## Updating an existing local copy
 
 Stop the running app before switching to the updated project. To retain a SQLite workspace, keep the existing `instance/study.db` with the updated project. For MySQL, retain the existing database connection in `.env`. Note that `instance/study.db` contains personal study data, so do not share it. Environment files should not be shared either.# Ai-Study-Planner
+
