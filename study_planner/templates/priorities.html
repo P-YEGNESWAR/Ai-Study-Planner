@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, heading, empty %}
+
+{% block content %}
+{{ heading('Topic priorities', 'See why each unfinished topic appears in your study plan.') }}
+
+<div class="content-columns">
+
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Recommended order</h2>
+        <p>Higher scores receive more study time.</p>
+      </div>
+    </div>
+
+    {% for item in ranked %}
+    <div class="detail-row">
+      <div class="list-row">
+        <span class="subject-dot" style="--subject-color: {{ item.topic.subject.color }}"></span>
+        <div class="grow">
+          <strong>{{ item.topic.name }}</strong>
+          <small>{{ item.topic.subject.name }} · {{ item.method }}</small>
+        </div>
+        <span class="priority-score">{{ item.priority }}</span>
+      </div>
+      <p class="muted">{{ item.explanation }}</p>
+    </div>
+    {% else %}
+    {{ empty('Add unfinished topics to see recommendations.') }}
+    {% endfor %}
+  </section>
+
+  <section class="panel">
+    <h2>How the score works</h2>
+    <p class="muted">The planner combines four factors on a 0–100 scale.</p>
+
+    <ul class="muted">
+      <li>Exam urgency contributes 35%.</li>
+      <li>Topic difficulty contributes 25%.</li>
+      <li>Topic importance contributes 20%.</li>
+      <li>Estimated performance gap contributes 20%.</li>
+    </ul>
+
+    <p class="muted">
+      With at least 12 practice records across 3 topics, a Ridge regression
+      model estimates the next score. Otherwise the latest score is used,
+      or 60% when no score exists.
+    </p>
+
+    <a class="text-link" href="{{ url_for('pages.planner') }}">
+      Open planner {{ icon('arrow', 16) }}
+    </a>
+  </section>
+
+</div>
+{% endblock %}

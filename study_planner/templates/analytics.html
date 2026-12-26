@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, heading, empty %}
+
+{% block content %}
+{{ heading('Learning analytics', 'Review study time, syllabus completion and practice results.') }}
+
+<div class="metric-grid three">
+  <div class="metric-card">
+    <span class="metric-icon blue">{{ icon('clock') }}</span>
+    <span class="metric-label">Study hours</span>
+    <strong>{{ week_hours|default(0) }}</strong>
+    <small>This week</small>
+  </div>
+
+  <div class="metric-card">
+    <span class="metric-icon green">{{ icon('check') }}</span>
+    <span class="metric-label">Completed sessions</span>
+    <strong>{{ completed_sessions|default(0) }}</strong>
+    <small>All time</small>
+  </div>
+
+  <div class="metric-card">
+    <span class="metric-icon purple">{{ icon('target') }}</span>
+    <span class="metric-label">Topic completion</span>
+    <strong>{{ percent|default(0) }}%</strong>
+    <small>{{ completed|default(0) }} of {{ total|default(0) }} topics</small>
+  </div>
+</div>
+
+<div class="dashboard-grid">
+
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Weekly study hours</h2>
+        <p>Completed sessions, Monday to Sunday</p>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="weekly-chart"></canvas>
+    </div>
+    <script type="application/json"
+      id="weekly-data">{{ {'labels': week_labels|default([]), 'values': week_values|default([])}|tojson }}</script>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Subject progress</h2>
+        <p>Completed syllabus topics</p>
+      </div>
+    </div>
+
+    {% for s in subject_progress|default([]) %}
+    <div class="progress-row">
+      <div>
+        <strong>{{ s.name }}</strong>
+        <span>{{ s.percent|default(0) }}%</span>
+      </div>
+      <div class="progress-track">
+        <span style="--progress: {{ s.percent|default(0) }}%; --bar: {{ s.color }}"></span>
+      </div>
+      <small>{{ s.done|default(0) }} of {{ s.total|default(0) }} topics</small>
+    </div>
+    {% else %}
+    {{ empty('Add subjects to see progress.') }}
+    {% endfor %}
+  </section>
+
+  <section class="panel span-all">
+    <div class="panel-head">
+      <div>
+        <h2>Practice score trend</h2>
+        <p>Latest recorded scores</p>
+      </div>
+    </div>
+
+    {% if score_values %}
+    <div class="chart-wrap">
+      <canvas id="score-chart"></canvas>
+    </div>
+    <script type="application/json"
+      id="score-data">{{ {'labels': score_labels|default([]), 'values': score_values|default([])}|tojson }}</script>
+    {% else %}
+    {{ empty('Record a practice score from a subject to see the trend.') }}
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}

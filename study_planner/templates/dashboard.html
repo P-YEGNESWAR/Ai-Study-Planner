@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, empty %}
+
+{% block content %}
+
+<div class="dashboard-heading">
+  <div>
+    <div class="eyebrow">YOUR OVERVIEW</div>
+    <h1>Welcome back, {{ student.name.split(' ')[0] }}.</h1>
+    <p>Here’s a look at your study activity and what’s coming up.</p>
+  </div>
+</div>
+
+<section class="focus-banner">
+  <div class="banner-copy">
+    <span class="banner-tag">{{ icon('spark', 15) }} Study planning</span>
+    <h2>Plan your next study week</h2>
+    <p>Build a schedule around your exam dates, topic priorities and available time.</p>
+    <a class="btn btn-primary" href="{{ url_for('pages.planner') }}">
+      Open study planner {{ icon('arrow', 17) }}
+    </a>
+  </div>
+  {% include 'hero.html' %}
+</section>
+
+<div class="metric-grid">
+  <div class="metric-card">
+    <span class="metric-icon blue">{{ icon('clock', 21) }}</span>
+    <span class="metric-label">Study hours</span>
+    <strong>{{ week_hours }}</strong>
+    <small>This week</small>
+  </div>
+
+  <div class="metric-card">
+    <span class="metric-icon green">{{ icon('check', 21) }}</span>
+    <span class="metric-label">Topics completed</span>
+    <strong>{{ completed }} / {{ total }}</strong>
+    <small>Across all subjects</small>
+  </div>
+
+  <div class="metric-card">
+    <span class="metric-icon purple">{{ icon('target', 21) }}</span>
+    <span class="metric-label">Overall progress</span>
+    <strong>{{ percent }}%</strong>
+    <small>Topics completed</small>
+  </div>
+
+  <div class="metric-card">
+    <span class="metric-icon amber">{{ icon('calendar', 21) }}</span>
+    <span class="metric-label">Upcoming exams</span>
+    <strong>{{ exams|length }}</strong>
+    <small>Scheduled from today</small>
+  </div>
+</div>
+
+<div class="dashboard-grid">
+
+  <section class="panel activity-panel">
+    <div class="panel-head">
+      <div>
+        <h2>Study activity</h2>
+        <p>Completed study hours this week</p>
+      </div>
+      <a class="text-link" href="{{ url_for('pages.analytics') }}">Analytics {{ icon('arrow', 16) }}</a>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="weekly-chart"></canvas>
+    </div>
+    <script type="application/json" id="weekly-data">
+      {{ {'labels': week_labels, 'values': week_values} | tojson }}
+    </script>
+  </section>
+
+  <section class="panel schedule-panel">
+    <div class="panel-head">
+      <div>
+        <h2>Today’s schedule</h2>
+        <p>{{ today.strftime('%A, %d %B') }}</p>
+      </div>
+      <a class="text-link" href="{{ url_for('pages.planner') }}">View week {{ icon('arrow', 16) }}</a>
+    </div>
+
+    {% if today_sessions %}
+    <div class="schedule-list">
+      {% for s in today_sessions[:5] %}
+      <div class="schedule-row">
+        <span class="schedule-time">{{ s.starts_at.strftime('%H:%M') }}</span>
+        <span class="schedule-line" style="--subject-color: {{ s.topic.subject.color }}"></span>
+        <div class="schedule-detail">
+          <strong>{{ s.topic.name }}</strong>
+          <small>{{ s.topic.subject.name }} · {{ s.minutes }} min</small>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    {{ empty('No sessions today. Open the planner to add one.') }}
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Topic priorities</h2>
+        <p>Suggested areas to study next</p>
+      </div>
+      <a class="text-link" href="{{ url_for('pages.priorities') }}">Details {{ icon('arrow', 16) }}</a>
+    </div>
+
+    {% if ranked %}
+    <div class="list-stack">
+      {% for item in ranked %}
+      <div class="list-row">
+        <span class="subject-dot" style="--subject-color: {{ item.topic.subject.color }}"></span>
+        <div class="grow">
+          <strong>{{ item.topic.name }}</strong>
+          <small>{{ item.topic.subject.name }} · {{ item.method }}</small>
+        </div>
+        <span class="priority-score">{{ item.priority|round|int }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    {{ empty('Add unfinished topics to get recommendations.') }}
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Upcoming exams</h2>
+        <p>Dates to keep in view</p>
+      </div>
+      <a class="text-link" href="{{ url_for('pages.subjects') }}">Subjects {{ icon('arrow', 16) }}</a>
+    </div>
+
+    {% if exams %}
+    <div class="list-stack">
+      {% for exam in exams[:4] %}
+      <div class="list-row">
+        <span class="date-tile">
+          <strong>{{ exam.exam_date.strftime('%d') }}</strong>
+          <small>{{ exam.exam_date.strftime('%b') }}</small>
+        </span>
+        <div class="grow">
+          <strong>{{ exam.label }}</strong>
+          <small>{{ exam.subject.name }}</small>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    {{ empty('No upcoming exams. Add one to a subject.') }}
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}

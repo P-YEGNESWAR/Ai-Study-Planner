@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import heading %}
+
+{% block content %}
+{{ heading('Profile & preferences', 'Set your study capacity and preferred start time.') }}
+
+<section class="panel narrow-panel">
+  <form method="post" class="form-stack">
+
+    <label>
+      Display name
+      <input class="form-control" name="name" maxlength="100" value="{{ student.name }}" required>
+    </label>
+
+    <div class="form-pair">
+      <label>
+        Weekday study minutes
+        <input class="form-control" type="number" name="daily_minutes" min="25" max="720"
+          value="{{ profile.daily_minutes }}" required>
+      </label>
+
+      <label>
+        Weekend study minutes
+        <input class="form-control" type="number" name="weekend_minutes" min="25" max="720"
+          value="{{ profile.weekend_minutes }}" required>
+      </label>
+    </div>
+
+    <label>
+      Preferred start time
+      <input class="form-control" type="time" name="start_time" value="{{ profile.start_time }}" required>
+    </label>
+
+    <button class="btn btn-primary">Save preferences</button>
+  </form>
+</section>
+
+<section class="panel narrow-panel workspace-actions">
+  <h2>Local workspaces</h2>
+  <p class="muted">Create another workspace or switch the study data shown in this app.</p>
+  <a class="btn btn-secondary" href="{{ url_for('pages.workspaces') }}">Manage workspaces</a>
+</section>
+
+
+<section class="panel narrow-panel workspace-actions">
+  <h2>Account</h2>
+  <p class="muted">Signed in as {{ student.name }}.</p>
+  <form method="post" action="{{ url_for('pages.logout') }}" onsubmit="return confirm('Are you sure you want to logout?')">
+    <button class="btn btn-secondary" type="submit">Logout</button>
+  </form>
+</section>
+
+{% endblock %}

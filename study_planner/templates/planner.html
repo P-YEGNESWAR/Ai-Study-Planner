@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, heading, empty, badge %}
+
+{% macro session_fields(topics, s=none) %}
+<label>
+  Topic
+  <select class="form-select" name="topic_id" required>
+    <option value="">Choose a topic</option>
+    {% for t in topics %}
+    <option value="{{ t.id }}" {{ 'selected' if s and s.topic_id==t.id }}>
+      {{ t.subject.name }} · {{ t.name }}
+    </option>
+    {% endfor %}
+  </select>
+</label>
+
+<label>
+  Start time
+  <input class="form-control" name="starts_at" type="datetime-local"
+    value="{{ s.starts_at.strftime('%Y-%m-%dT%H:%M') if s else '' }}" required>
+</label>
+
+<label>
+  Duration (minutes)
+  <input class="form-control" name="minutes" type="number" min="25" max="180" value="{{ s.minutes if s else 50 }}"
+    required>
+</label>
+{% endmacro %}
+
+{% block content %}
+{{ heading('Study planner', 'Generate a balanced schedule or adjust individual sessions.') }}
+
+<div class="content-columns planner-tools">
+
+  <section class="panel">
+    <h2>Generate a plan</h2>
+    <p class="muted">Replaces future planned sessions in the selected date range. Active and completed sessions stay in
+      place.</p>
+
+    <form class="form-stack" method="post" action="{{ url_for('pages.generate_plan') }}">
+      <div class="form-pair">
+        <label>
+          First day
+          <input class="form-control" name="first_day" type="date" min="{{ today }}" value="{{ today }}" required>
+        </label>
+        <label>
+          Days
+          <input class="form-control" name="days" type="number" min="1" max="14" value="7" required>
+        </label>
+      </div>
+      <button class="btn btn-primary" {{ 'disabled' if not topics }}>
+        {{ icon('spark', 17) }} Generate schedule
+      </button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Add a session</h2>
+    <p class="muted">Choose a topic and a free time. A 10-minute break is kept between sessions.</p>
+
+    <details>
+      <summary>Enter session details</summary>
+      <form class="form-stack inset-form" method="post" action="{{ url_for('pages.add_session') }}">
+        <input type="hidden" name="week" value="{{ first }}">
+        {{ session_fields(topics) }}
+        <button class="btn btn-secondary" {{ 'disabled' if not topics }}>Add session</button>
+      </form>
+    </details>
+  </section>
+
+</div>
+
+<section class="panel week-panel">
+  <div class="panel-head">
+    <div>
+      <h2>Week view</h2>
+      <p>Week of {{ first.strftime('%d %B %Y') }}</p>
+    </div>
+    <div class="week-controls">
+      <a class="btn btn-secondary" href="{{ url_for('pages.planner', week=previous) }}">←</a>
+      <a class="btn btn-secondary" href="{{ url_for('pages.planner') }}">Today</a>
+      <a class="btn btn-secondary" href="{{ url_for('pages.planner', week=following) }}">→</a>
+    </div>
+  </div>
+
+  <div class="week-list">
+    {% for day, sessions in groups %}
+    <div class="day-row">
+      <div class="day-label {{ 'is-today' if day == today }}">
+        <strong>{{ day.strftime('%a') }}</strong>
+        <small>{{ day.strftime('%d %b') }}</small>
+      </div>
+
+      <div class="grow">
+        {% if sessions %}
+        {% for s in sessions %}
+        <div class="week-session">
+          <span class="subject-dot" style="--subject-color: {{ s.topic.subject.color }}"></span>
+
+          <div class="grow">
+            <strong>{{ s.topic.name }}</strong>
+            <small>
+              {{ s.topic.subject.name }} ·
+              {{ s.starts_at.strftime('%H:%M') }} ·
+              {{ s.minutes }} min
+            </small>
+
+            {% if s.status == 'planned' %}
+            <details>
+              <summary>Edit session</summary>
+
+              <form class="form-stack inset-form" method="post"
+                action="{{ url_for('pages.edit_session', ident=s.id) }}">
+                <input type="hidden" name="week" value="{{ first }}">
+                {{ session_fields(topics, s) }}
+                <button class="btn btn-secondary">Save changes</button>
+              </form>
+
+              <form method="post" data-confirm="Remove this session?"
+                action="{{ url_for('pages.delete_session', ident=s.id) }}">
+                <button class="btn btn-link danger-link">Remove session</button>
+              </form>
+            </details>
+            {% endif %}
+          </div>
+
+          {{ badge(s.status) }}
+        </div>
+        {% endfor %}
+        {% else %}
+        <span class="muted">No sessions scheduled</span>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% endblock %}

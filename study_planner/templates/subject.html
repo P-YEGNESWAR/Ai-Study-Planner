@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, heading, empty %}
+
+{% block content %}
+<a class="back-link" href="{{ url_for('pages.subjects') }}">← All subjects</a>
+{{ heading(subject.name, 'Manage topics, practice scores and exam dates.') }}
+
+<div class="content-columns">
+
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Syllabus topics</h2>
+        <p>{{ subject.topics|selectattr('completed')|list|length }} of {{ subject.topics|length }} complete</p>
+      </div>
+    </div>
+
+    {% if not subject.topics %}
+    {{ empty('Add a topic to begin your syllabus.') }}
+    {% endif %}
+
+    {% for t in subject.topics %}
+    <div class="detail-row">
+      <div class="list-row">
+        <span class="subject-dot" style="--subject-color: {{ subject.color }}"></span>
+        <div class="grow">
+          <strong>{{ t.name }}</strong>
+          <small>Difficulty {{ t.difficulty }}/5 · Importance {{ t.importance }}/5</small>
+        </div>
+        <span class="status {{ 'status-completed' if t.completed else 'status-planned' }}">
+          {{ 'Complete' if t.completed else 'To study' }}
+        </span>
+      </div>
+
+      <details>
+        <summary>Edit or record score</summary>
+
+        <form class="form-stack inset-form" method="post" action="{{ url_for('pages.edit_topic', ident=t.id) }}">
+          <label>
+            Topic name
+            <input class="form-control" name="name" value="{{ t.name }}" maxlength="120" required>
+          </label>
+
+          <div class="form-pair">
+            <label>
+              Difficulty
+              <input class="form-control" type="number" name="difficulty" min="1" max="5" value="{{ t.difficulty }}"
+                required>
+            </label>
+            <label>
+              Importance
+              <input class="form-control" type="number" name="importance" min="1" max="5" value="{{ t.importance }}"
+                required>
+            </label>
+          </div>
+
+          <label class="check-label">
+            <input type="checkbox" name="completed" {{ 'checked' if t.completed }}>
+            Topic completed
+          </label>
+
+          <button class="btn btn-secondary" type="submit">Save topic</button>
+        </form>
+
+        <form class="inline-form" method="post" action="{{ url_for('pages.add_progress', ident=t.id) }}">
+          <label>
+            Practice score (%)
+            <input class="form-control" name="score" type="number" min="0" max="100" step="0.1" required>
+          </label>
+          <button class="btn btn-secondary">Record score</button>
+        </form>
+
+        <form method="post" data-confirm="Remove this topic and its study records?"
+          action="{{ url_for('pages.delete_topic', ident=t.id) }}">
+          <button class="btn btn-link danger-link">Remove topic</button>
+        </form>
+      </details>
+    </div>
+    {% endfor %}
+
+    <details class="add-details" {{ 'open' if not subject.topics }}>
+      <summary>{{ icon('plus', 17) }} Add topic</summary>
+
+      <form class="form-stack inset-form" method="post" action="{{ url_for('pages.add_topic', ident=subject.id) }}">
+        <label>
+          Topic name
+          <input class="form-control" name="name" maxlength="120" required>
+        </label>
+
+        <div class="form-pair">
+          <label>
+            Difficulty (1–5)
+            <input class="form-control" type="number" name="difficulty" min="1" max="5" value="3" required>
+          </label>
+          <label>
+            Importance (1–5)
+            <input class="form-control" type="number" name="importance" min="1" max="5" value="3" required>
+          </label>
+        </div>
+
+        <button class="btn btn-primary">Add topic</button>
+      </form>
+    </details>
+  </section>
+
+  <div class="stack">
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Exams</h2>
+          <p>Dates used by the planner</p>
+        </div>
+      </div>
+
+      {% for e in subject.exams %}
+      <div class="list-row">
+        <div class="grow">
+          <strong>{{ e.label }}</strong>
+          <small>{{ e.exam_date.strftime('%d %b %Y') }}</small>
+        </div>
+        <form method="post" data-confirm="Remove this exam?" action="{{ url_for('pages.delete_exam', ident=e.id) }}">
+          <button class="btn btn-link danger-link">Remove</button>
+        </form>
+      </div>
+      {% endfor %}
+
+      <form class="form-stack inset-form" method="post" action="{{ url_for('pages.add_exam', ident=subject.id) }}">
+        <label>
+          Exam name
+          <input class="form-control" name="label" maxlength="100" required placeholder="e.g. Midterm">
+        </label>
+        <label>
+          Exam date
+          <input class="form-control" name="exam_date" type="date" required>
+        </label>
+        <button class="btn btn-secondary">Add exam</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Subject settings</h2>
+
+      <form class="form-stack inset-form" method="post" action="{{ url_for('pages.edit_subject', ident=subject.id) }}">
+        <label>
+          Name
+          <input class="form-control" name="name" value="{{ subject.name }}" maxlength="100" required>
+        </label>
+
+        <label>
+          Color
+          <select class="form-select" name="color">
+            {% for c in colors %}
+            <option value="{{ c }}" {{ 'selected' if c==subject.color }}>
+              Color {{ loop.index }}
+            </option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <button class="btn btn-secondary">Save subject</button>
+      </form>
+
+      <form method="post" data-confirm="Remove this subject and all its topics and study records?"
+        action="{{ url_for('pages.delete_subject', ident=subject.id) }}">
+        <button class="btn btn-link danger-link">Remove subject</button>
+      </form>
+    </section>
+
+  </div>
+</div>
+{% endblock %}

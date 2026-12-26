@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, heading %}
+
+{% block content %}
+{{ heading('Study assistant', 'Explain a concept, summarize notes or make practice questions.') }}
+
+<section class="panel assistant-panel">
+  <div class="panel-head">
+    <div>
+      <h2>Study workspace</h2>
+      <p>Local NLP extracts key terms, summarizes notes and finds related syllabus topics. Generative AI can explain a
+        wider range of concepts and create practice questions.</p>
+    </div>
+  </div>
+
+  <div id="chat-log" class="chat-log" aria-live="polite">
+    <div class="chat-bubble assistant-bubble">
+      <strong>Study assistant</strong>
+      <p>Try “What is Django MVT architecture?” or “Give me 5 practice questions on Django models.”</p>
+    </div>
+  </div>
+
+  <form id="assistant-form" class="form-stack" action="{{ url_for('pages.ask') }}" method="post">
+
+    <div class="form-pair">
+      <label>
+        Study tool
+        <select class="form-select" name="mode">
+          <option value="explain">Explain a topic</option>
+          <option value="summarize">Summarize notes</option>
+          <option value="quiz">Practice questions</option>
+        </select>
+      </label>
+
+      <label>
+        Topic context
+        <select class="form-select" name="topic_id">
+          <option value="">Optional</option>
+          {% for t in topics %}
+          <option value="{{ t.id }}">{{ t.subject.name }} · {{ t.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+
+    <label>
+      Your question or notes
+      <textarea class="form-control" name="text" rows="4" maxlength="6000" required
+        placeholder="Enter a question or paste your notes…"></textarea>
+    </label>
+
+    {% if ai_available %}
+    <label class="check-label">
+      <input type="checkbox" name="use_ai" checked> Use generative AI
+    </label>
+    <p class="muted">When selected, your question or notes and chosen topic are sent to OpenAI.</p>
+    {% else %}
+    <p class="muted">Local NLP is active. Set OPENAI_API_KEY in your local .env file to enable optional generative AI.
+    </p>
+    {% endif %}
+
+    <button class="btn btn-primary" type="submit">
+      {{ icon('spark', 17) }} Send to assistant
+    </button>
+
+  </form>
+</section>
+{% endblock %}

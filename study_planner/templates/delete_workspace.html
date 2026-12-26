@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delete workspace · StudyPilot</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+
+<body>
+
+  <main class="picker-page">
+    <a class="back-link" href="{{ url_for('pages.workspaces') }}">← All workspaces</a>
+
+    <section class="panel narrow-panel">
+      <h1>Delete workspace?</h1>
+      <p>
+        Permanently delete <strong>{{ target.name }}</strong> and its subjects,
+        plans, sessions, scores and reminders?
+      </p>
+      <p class="muted">This cannot be undone.</p>
+
+      <div class="dialog-actions">
+        <a class="btn btn-secondary" href="{{ url_for('pages.workspaces') }}">Cancel</a>
+        <form method="post">
+          <button class="btn btn-danger">Delete workspace</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+</body>
+
+</html>

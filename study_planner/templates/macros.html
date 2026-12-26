@@ -1,0 +1,23 @@
+{% macro icon(name, size=20) %}
+<svg class="icon" width="{{ size }}" height="{{ size }}">
+    <use href="#i-{{ name }}"></use>
+</svg>
+{% endmacro %}
+
+{% macro heading(title, subtitle) %}
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">STUDY WORKSPACE</div>
+        <h1>{{ title }}</h1>
+        <p>{{ subtitle }}</p>
+    </div>
+</div>
+{% endmacro %}
+
+{% macro empty(message) %}
+<div class="empty-state">{{ message }}</div>
+{% endmacro %}
+
+{% macro badge(status) %}
+<span class="status status-{{ status }}">{{ status|capitalize }}</span>
+{% endmacro %}

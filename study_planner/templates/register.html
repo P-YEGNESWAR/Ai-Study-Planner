@@ -1,0 +1,17 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Register · AI Study Planner</title>
+<style>body{font-family:system-ui;background:#f4f6fb;display:grid;place-items:center;min-height:100vh;margin:0}
+.card{background:#fff;padding:32px;border-radius:16px;width:340px;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+label{display:block;margin:14px 0 6px;font-weight:600}input{width:100%;padding:10px;border:1px solid #ccd;border-radius:8px;box-sizing:border-box}
+button{width:100%;margin-top:20px;padding:12px;border:0;border-radius:8px;background:#3568d4;color:#fff;font-weight:700;cursor:pointer}
+.error{background:#fde8e8;color:#a11;padding:10px;border-radius:8px}</style></head>
+<body><form class="card" method="post">
+<h2>Create account</h2>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<label>Name</label><input name="name" value="{{ name or '' }}" required>
+<label>ID</label><input name="login_id" value="{{ login_id or '' }}" required>
+<label>Email</label><input name="email" type="email" value="{{ email or '' }}" required>
+<label>Password</label><input name="password" type="password" required>
+<button>Send OTP</button>
+<p>Already have an account? <a href="{{ url_for('pages.login') }}">Login</a></p>
+</form></body></html>

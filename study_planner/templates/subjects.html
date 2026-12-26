@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, heading, empty %}
+
+{% block content %}
+{{ heading('Subjects', 'Organize your syllabus, exam dates and topic priorities.') }}
+
+<div class="content-columns">
+
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Your subjects</h2>
+        <p>{{ subjects|length }} subjects in your workspace</p>
+      </div>
+    </div>
+
+    {% if subjects %}
+    <div class="list-stack">
+      {% for s in subjects %}
+      <a class="list-row subject-link" href="{{ url_for('pages.subject_detail', ident=s.id) }}">
+        <span class="subject-dot" style="--subject-color: {{ s.color }}"></span>
+        <div class="grow">
+          <strong>{{ s.name }}</strong>
+          <small>
+            {{ s.topics|selectattr('completed')|list|length }} of {{ s.topics|length }} topics complete ·
+            {{ s.exams|length }} exams
+          </small>
+        </div>
+        {{ icon('chevron', 17) }}
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    {{ empty('Add your first subject to start building a syllabus.') }}
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Add a subject</h2>
+        <p>Start with the subject name.</p>
+      </div>
+    </div>
+
+    <form method="post" action="{{ url_for('pages.add_subject') }}" class="form-stack">
+      <label>
+        Subject name
+        <input class="form-control" name="name" maxlength="100" required placeholder="e.g. Data structures">
+      </label>
+
+      <label>
+        Color
+        <select name="color" class="form-select">
+          {% for c in colors %}
+          <option value="{{ c }}">Color {{ loop.index }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <button class="btn btn-primary" type="submit">
+        {{ icon('plus', 17) }} Add subject
+      </button>
+    </form>
+  </section>
+
+</div>
+{% endblock %}

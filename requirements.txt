@@ -1,0 +1,19 @@
+# web app
+Flask>=3.0,<4
+Flask-SQLAlchemy>=3.1,<4
+SQLAlchemy>=2.0,<3
+PyMySQL[rsa]>=1.1,<2
+python-dotenv>=1,<2
+
+# data and ML
+pandas>=2.2,<3
+numpy>=1.26,<3
+scikit-learn>=1.4,<2
+
+# study assistant
+nltk>=3.9,<4
+spacy>=3.7,<4
+openai>=1.66,<3
+
+# tests
+pytest>=8,<10

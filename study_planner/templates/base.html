@@ -1,0 +1,123 @@
+{% from 'macros.html' import icon %}
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ section|capitalize }} · StudyPilot</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+
+<body>
+
+  {% include 'icons.html' %}
+
+  <div class="app-shell">
+
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="{{ url_for('pages.dashboard') }}">
+        <span class="brand-mark">{{ icon('book', 25) }}</span>
+        <span>
+          <strong>StudyPilot</strong>
+          <small>Learning workspace</small>
+        </span>
+      </a>
+
+      <div class="nav-caption">WORKSPACE</div>
+      <nav class="side-nav">
+        <a class="nav-item {{ 'selected' if section == 'overview' }}" href="{{ url_for('pages.dashboard') }}">
+          {{ icon('grid') }}<span>Overview</span>
+        </a>
+        <a class="nav-item {{ 'selected' if section == 'subjects' }}" href="{{ url_for('pages.subjects') }}">
+          {{ icon('layers') }}<span>Subjects</span>
+        </a>
+        <a class="nav-item {{ 'selected' if section == 'planner' }}" href="{{ url_for('pages.planner') }}">
+          {{ icon('calendar') }}<span>Study planner</span>
+        </a>
+        <a class="nav-item {{ 'selected' if section == 'sessions' }}" href="{{ url_for('pages.sessions') }}">
+          {{ icon('clock') }}<span>Study sessions</span>
+        </a>
+        <a class="nav-item {{ 'selected' if section == 'analytics' }}" href="{{ url_for('pages.analytics') }}">
+          {{ icon('chart') }}<span>Analytics</span>
+        </a>
+      </nav>
+
+      <div class="nav-caption tools-caption">LEARNING TOOLS</div>
+      <nav class="side-nav">
+        <a class="nav-item {{ 'selected' if section == 'assistant' }}" href="{{ url_for('pages.assistant') }}">
+          {{ icon('spark') }}<span>Study assistant</span>
+        </a>
+        <a class="nav-item {{ 'selected' if section == 'notifications' }}" href="{{ url_for('pages.notifications') }}">
+          {{ icon('bell') }}<span>Reminders</span>
+        </a>
+      </nav>
+
+      <div class="side-bottom">
+        <a class="workspace-switch" href="{{ url_for('pages.workspaces') }}">
+          {{ icon('layers', 17) }} Switch workspace
+        </a>
+        <a class="side-profile {{ 'selected' if section == 'profile' }}" href="{{ url_for('pages.profile') }}">
+          <span class="avatar">{{ student.name[0]|upper }}</span>
+          <span class="profile-text">
+            <strong>{{ student.name }}</strong>
+            <small>Profile & preferences</small>
+          </span>
+          {{ icon('chevron', 16) }}
+        </a>
+
+        <form method="post" action="{{ url_for('pages.logout') }}" onsubmit="return confirm('Are you sure you want to logout?')">
+          <button type="submit" class="workspace-switch" style="width:100%;text-align:left;background:none;border:none;cursor:pointer;font:inherit">
+            Logout
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <div class="sidebar-shade" id="sidebar-shade"></div>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="top-left">
+          <button type="button" class="menu-button" id="menu-button" aria-label="Open navigation">
+            {{ icon('menu') }}
+          </button>
+          <span class="crumb-muted">Workspace</span>
+          <span class="crumb-sep">/</span>
+          <span class="crumb-current">{{ section|capitalize }}</span>
+        </div>
+
+        <div class="top-right">
+          <span class="top-date">{{ today.strftime('%a, %d %b %Y') }}</span>
+          <a class="bell-button" href="{{ url_for('pages.notifications') }}">
+            {{ icon('bell', 20) }}
+            {% if unread %}<span class="bell-dot"></span>{% endif %}
+          </a>
+          <a class="avatar top-avatar" href="{{ url_for('pages.profile') }}">
+            {{ student.name[0]|upper }}
+          </a>
+        </div>
+      </header>
+
+      <main class="main-content">
+        {% if notice %}
+        <div class="flash-stack">
+          <div class="notice notice-{{ notice[0] }}">{{ notice[1] }}</div>
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+
+  </div>
+
+  <script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+
+</body>
+
+</html>
