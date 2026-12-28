@@ -20,7 +20,7 @@
     </div>
   </div>
 
-  <form id="assistant-form" class="form-stack" action="{{ url_for('pages.ask') }}" method="post">
+  <form id="assistant-form" class="form-stack" action="{{ url_for('pages.ask') }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
     <div class="form-pair">
       <label>

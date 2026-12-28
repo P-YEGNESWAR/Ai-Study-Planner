@@ -60,6 +60,18 @@ def get(model, ident):
     item = db.session.get(model, ident)
     if item is None:
         abort(404)
+    me = session.get("student_id")
+    owner = None
+    if model is Student:
+        owner = item.id
+    elif hasattr(item, "student_id"):
+        owner = item.student_id
+    elif hasattr(item, "subject"):
+        owner = item.subject.student_id
+    elif hasattr(item, "topic"):
+        owner = item.topic.subject.student_id
+    if owner is not None and owner != me:
+        abort(404)
     return item
 
 def number(value, low, high, label):
@@ -88,7 +100,7 @@ def flash(message, tone):
 
 def back(endpoint, **kwargs):
     if hasattr(g, "notice"):
-        kwargs["tone"], kwargs["notice"] = g.notice
+        session["notice"] = g.notice
     return redirect(url_for("pages." + endpoint, **kwargs))
 
 def save_error(error):
@@ -108,12 +120,7 @@ def shared():
             read_at=None,
         ).count()
 
-    notice = getattr(g, "notice", None)
-    if not notice and request.args.get("notice"):
-        tone = request.args.get("tone", "info")
-        if tone not in ("success", "error", "info"):
-            tone = "info"
-        notice = (tone, request.args["notice"][:250])
+    notice = getattr(g, "notice", None) or session.pop("notice", None)
 
     return {
         "student": student,
@@ -142,6 +149,8 @@ def open_local_workspace():
 
 # ---------- auth: register with email OTP, login with ID + email ----------
 
+_login_fails = {}
+
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 def _start_otp(pending):
@@ -155,6 +164,23 @@ def _start_otp(pending):
     except Exception:
         return False
     return True
+
+
+@pages.before_app_request
+def require_login():
+    allowed = {"pages.login", "pages.register", "pages.verify_otp", "pages.resend_otp", "static"}
+    if request.endpoint in allowed or request.endpoint is None:
+        return None
+    if not session.get("student_id"):
+        flash("Please login first.", "error")
+        return redirect(url_for("pages.login"))
+    now = time.time()
+    if now - session.get("last_active", now) > 900:
+        session.clear()
+        flash("Session expired. Please login again.", "error")
+        return redirect(url_for("pages.login"))
+    session["last_active"] = now
+    return None
 
 @pages.route("/register", methods=["GET", "POST"])
 def register():
@@ -234,12 +260,19 @@ def login():
     login_id = request.form.get("login_id", "").strip()
     email = request.form.get("email", "").strip().lower()
     password = request.form.get("password", "")
+    key = (request.remote_addr, login_id)
+    fails = [t for t in _login_fails.get(key, []) if time.time() - t < 300]
+    if len(fails) >= 5:
+        return render_template("login.html", error="Too many attempts. Wait 5 minutes.", login_id=login_id, email=email)
     student = Student.query.filter_by(login_id=login_id, email=email).first()
     if (student is None or not student.password_hash
             or not check_password_hash(student.password_hash, password)):
+        _login_fails[key] = fails + [time.time()]
         return render_template("login.html",
                                error="ID, email or password is wrong.",
                                login_id=login_id, email=email)
+    _login_fails.pop(key, None)
+    session.clear()
     session["student_id"] = student.id
     flash("Welcome back, " + student.name + "!", "success")
     return back("dashboard")
@@ -253,7 +286,7 @@ def logout():
 
 @pages.route("/workspaces")
 def workspaces():
-    students = Student.query.order_by(Student.id).all()
+    students = Student.query.filter_by(id=session.get("student_id")).all()
 
     rows = (
         db.session.query(Subject.student_id, db.func.count(Subject.id))

@@ -2,6 +2,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from flask import Flask
+from flask_wtf.csrf import CSRFProtect
 from sqlalchemy import inspect
 
 from .config import settings
@@ -20,6 +21,14 @@ def create_app(config=None):
         app.config.update(config)
 
     db.init_app(app)
+    CSRFProtect(app)
+
+    @app.after_request
+    def security_headers(response):
+        response.headers['X-Frame-Options'] = 'DENY'
+        response.headers['X-Content-Type-Options'] = 'nosniff'
+        response.headers['Referrer-Policy'] = 'same-origin'
+        return response
 
     from .routes import pages
     app.register_blueprint(pages)

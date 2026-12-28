@@ -57,7 +57,7 @@
           </div>
 
           <div class="picker-actions">
-            <form method="post" action="{{ url_for('pages.select_workspace', ident=s.id) }}">
+            <form method="post" action="{{ url_for('pages.select_workspace', ident=s.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button class="btn btn-secondary">Open {{ icon('arrow', 16) }}</button>
             </form>
             <a class="btn btn-link danger-link" href="{{ url_for('pages.delete_workspace', ident=s.id) }}"
@@ -71,7 +71,7 @@
           <a class="text-link" href="{{ url_for('pages.dashboard') }}">
             Return to current workspace {{ icon('arrow', 16) }}
           </a>
-          <form method="post" action="{{ url_for('pages.close_workspace') }}">
+          <form method="post" action="{{ url_for('pages.close_workspace') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button class="btn btn-link">Close workspace</button>
           </form>
         </div>
@@ -86,7 +86,7 @@
           </div>
         </div>
 
-        <form class="form-stack" method="post" action="{{ url_for('pages.create_workspace') }}">
+        <form class="form-stack" method="post" action="{{ url_for('pages.create_workspace') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <label>
             Student name
             <input class="form-control" name="name" maxlength="100" required placeholder="Enter a name">
@@ -117,7 +117,7 @@
       <form method="dialog">
         <button class="btn btn-secondary" autofocus>Cancel</button>
       </form>
-      <form method="post" id="delete-form">
+      <form method="post" id="delete-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button class="btn btn-danger">Delete workspace</button>
       </form>
     </div>

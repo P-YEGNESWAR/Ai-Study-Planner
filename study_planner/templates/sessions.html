@@ -43,14 +43,14 @@
       {{ badge(s.status) }}
 
       {% if s.status == 'planned' %}
-      <form method="post" action="{{ url_for('pages.start_session', ident=s.id) }}">
+      <form method="post" action="{{ url_for('pages.start_session', ident=s.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button class="btn btn-secondary">{{ icon('play', 15) }} Start</button>
       </form>
       {% endif %}
     </div>
 
     {% if s.status == 'active' %}
-    <form class="form-stack inset-form" method="post" action="{{ url_for('pages.complete_session', ident=s.id) }}">
+    <form class="form-stack inset-form" method="post" action="{{ url_for('pages.complete_session', ident=s.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
       <p class="muted">
         Started {{ s.started_at.strftime('%H:%M') }}.

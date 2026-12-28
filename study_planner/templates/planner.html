@@ -37,7 +37,7 @@
     <p class="muted">Replaces future planned sessions in the selected date range. Active and completed sessions stay in
       place.</p>
 
-    <form class="form-stack" method="post" action="{{ url_for('pages.generate_plan') }}">
+    <form class="form-stack" method="post" action="{{ url_for('pages.generate_plan') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="form-pair">
         <label>
           First day
@@ -60,7 +60,7 @@
 
     <details>
       <summary>Enter session details</summary>
-      <form class="form-stack inset-form" method="post" action="{{ url_for('pages.add_session') }}">
+      <form class="form-stack inset-form" method="post" action="{{ url_for('pages.add_session') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="week" value="{{ first }}">
         {{ session_fields(topics) }}
         <button class="btn btn-secondary" {{ 'disabled' if not topics }}>Add session</button>
@@ -110,14 +110,14 @@
               <summary>Edit session</summary>
 
               <form class="form-stack inset-form" method="post"
-                action="{{ url_for('pages.edit_session', ident=s.id) }}">
+                action="{{ url_for('pages.edit_session', ident=s.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="week" value="{{ first }}">
                 {{ session_fields(topics, s) }}
                 <button class="btn btn-secondary">Save changes</button>
               </form>
 
               <form method="post" data-confirm="Remove this session?"
-                action="{{ url_for('pages.delete_session', ident=s.id) }}">
+                action="{{ url_for('pages.delete_session', ident=s.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button class="btn btn-link danger-link">Remove session</button>
               </form>
             </details>

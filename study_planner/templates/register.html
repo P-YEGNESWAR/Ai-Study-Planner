@@ -5,7 +5,7 @@
 label{display:block;margin:14px 0 6px;font-weight:600}input{width:100%;padding:10px;border:1px solid #ccd;border-radius:8px;box-sizing:border-box}
 button{width:100%;margin-top:20px;padding:12px;border:0;border-radius:8px;background:#3568d4;color:#fff;font-weight:700;cursor:pointer}
 .error{background:#fde8e8;color:#a11;padding:10px;border-radius:8px}</style></head>
-<body><form class="card" method="post">
+<body><form class="card" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 <h2>Create account</h2>
 {% if error %}<p class="error">{{ error }}</p>{% endif %}
 <label>Name</label><input name="name" value="{{ name or '' }}" required>

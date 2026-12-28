@@ -25,7 +25,7 @@
 
       <div class="dialog-actions">
         <a class="btn btn-secondary" href="{{ url_for('pages.workspaces') }}">Cancel</a>
-        <form method="post">
+        <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button class="btn btn-danger">Delete workspace</button>
         </form>
       </div>
