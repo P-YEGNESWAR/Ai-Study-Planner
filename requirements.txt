@@ -16,4 +16,6 @@ spacy>=3.7,<4
 openai>=1.66,<3
 
 # tests
-pytest>=8,<10Flask-WTF
+pytest>=8,<10
+Flask-WTF
+gunicorn==27.0.1
