@@ -43,7 +43,7 @@
       </div>
     </div>
 
-    <form method="post" action="{{ url_for('pages.add_subject') }}" class="form-stack">
+    <form method="post" action="{{ url_for('pages.add_subject') }}" class="form-stack"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <label>
         Subject name
         <input class="form-control" name="name" maxlength="100" required placeholder="e.g. Data structures">

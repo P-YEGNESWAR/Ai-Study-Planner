@@ -1,3 +1,4 @@
+import os
 from study_planner import create_app
 
 app = create_app()

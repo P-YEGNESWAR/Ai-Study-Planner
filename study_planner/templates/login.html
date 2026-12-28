@@ -30,7 +30,7 @@ button.main:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(37,99,2
 </head>
 <body>
 <div class="blob blob1"></div><div class="blob blob2"></div>
-<form class="card" method="post">
+<form class="card" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <div class="logo">📚</div>
   <h2>Welcome back</h2>
   <p class="sub">Login to continue your study plan</p>

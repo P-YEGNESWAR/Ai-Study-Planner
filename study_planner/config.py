@@ -17,4 +17,7 @@ def settings(instance_path):
         "MAIL_USERNAME": os.getenv("MAIL_USERNAME"),
         "MAIL_PASSWORD": os.getenv("MAIL_PASSWORD"),
         "MAIL_FROM": os.getenv("MAIL_FROM") or os.getenv("MAIL_USERNAME"),
+        "SESSION_COOKIE_HTTPONLY": True,
+        "SESSION_COOKIE_SAMESITE": "Lax",
+        "SESSION_COOKIE_SECURE": os.getenv("FLASK_ENV") == "production",
     }
