@@ -6,9 +6,10 @@ def settings(instance_path):
 
     return {
         # use DATABASE_URL if it's set, otherwise a local sqlite file
-        "SQLALCHEMY_DATABASE_URI": os.getenv(
-            "DATABASE_URL",
-            "sqlite:///" + str(database_file),
+        "SQLALCHEMY_DATABASE_URI": (
+            os.getenv("DATABASE_URL", "sqlite:///" + str(database_file))
+            .replace("postgres://", "postgresql+psycopg://", 1)
+            .replace("postgresql://", "postgresql+psycopg://", 1)
         ),
         "SQLALCHEMY_TRACK_MODIFICATIONS": False,
         "AUTO_INIT": True,

@@ -19,3 +19,5 @@ openai>=1.66,<3
 pytest>=8,<10
 Flask-WTF
 gunicorn==27.0.1
+psycopg==3.3.11
+psycopg-binary==3.3.11
